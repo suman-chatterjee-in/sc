@@ -13,7 +13,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
 ];
 
 export const CONTACT_INFO = {
-  email: "hello@sumanchatterjee.com",
+  email: "hello@sumanchatterjee.in",
   phone: "+91 92298 54179",
   location: "Bhubaneswar, Odisha 751030",
 };
