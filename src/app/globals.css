@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color tokens — luxury editorial dark, gold accent */
+  --color-bg: #0b0c0e;
+  --color-bg-raised: #101215;
+  --color-surface: #16181c;
+  --color-surface-2: #1c1f24;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-strong: rgba(255, 255, 255, 0.18);
+  --color-text-primary: #f6f5f2;
+  --color-text-muted: rgba(246, 245, 242, 0.6);
+  --color-text-faint: rgba(246, 245, 242, 0.38);
+  --color-accent: #c9a24b;
+  --color-accent-hover: #ddb863;
+  --color-accent-soft: rgba(201, 162, 75, 0.14);
+  --color-accent-glow: rgba(201, 162, 75, 0.35);
+
+  /* Typography */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Shape */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 200ms;
+  --duration-base: 280ms;
+
+  /* Container */
+  --breakpoint-3xl: 1600px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-bg);
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  section[id] {
+    scroll-margin-top: 88px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-text-primary);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .bg-noise {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  .shadow-elevate {
+    box-shadow:
+      0 24px 48px -28px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(255, 255, 255, 0.03);
+  }
+
+  .shadow-glow-accent {
+    box-shadow: 0 0 32px 0 var(--color-accent-glow);
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* Hover interaction standard: traced luminous border sweep, layered above
+     the element's own transform/opacity hover states so the animated
+     surfaces stay compositor-only. */
+  .magic-border {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .magic-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(115deg, transparent 15%, var(--color-accent) 50%, transparent 85%);
+    background-size: 250% 250%;
+    background-position: 0% 0%;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--duration-base) var(--ease-editorial),
+      background-position 900ms var(--ease-editorial);
+  }
+
+  .magic-border:hover::before,
+  .magic-border:focus-within::before {
+    opacity: 1;
+    background-position: 100% 100%;
+  }
+}
