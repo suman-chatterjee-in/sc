@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { contactFormSchema, type ContactFormValues } from "@/lib/validation/contact";
-import { createSupabaseServiceClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 
 export type ContactActionResult = {
   status: "success" | "error";
@@ -67,7 +67,7 @@ export async function submitContactForm(values: ContactFormValues): Promise<Cont
   }
 
   try {
-    const supabase = createSupabaseServiceClient();
+    const supabase = await createClient();
     const { error } = await supabase.from("contacts").insert({
       name: parsed.data.name,
       email: parsed.data.email,

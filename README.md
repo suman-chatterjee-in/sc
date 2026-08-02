@@ -38,15 +38,16 @@ Copy `.env.example` to `.env.local` and fill in your Supabase project's values:
 cp .env.example .env.local
 ```
 
-| Variable                        | Where to find it                  | Notes                                                                                                                                                                                   |
-| ------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase → Project Settings → API | Safe to expose to the client                                                                                                                                                            |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API | Safe to expose; currently unused (kept for future client-side reads)                                                                                                                    |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Supabase → Project Settings → API | **Server-only.** Never expose this to the browser. Used exclusively inside the contact form's Server Action ([`src/lib/actions/contact.ts`](src/lib/actions/contact.ts)) to insert rows |
+| Variable                               | Where to find it                  | Notes                                                                              |
+| -------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase → Project Settings → API | Safe to expose to the client                                                       |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API | Safe to expose to the client. Used by both the browser and server Supabase clients |
 
 The dev server will run without these set, but submitting the contact form will return a graceful error until they're configured.
 
 ## Supabase setup
+
+This app has no authentication — every visitor submits the contact form as the Postgres `anon` role, so there's no service-role/secret key anywhere in the app.
 
 1. Create a Supabase project.
 2. Run the SQL in [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL editor:
@@ -65,11 +66,26 @@ create table if not exists public.contacts (
 );
 
 alter table public.contacts enable row level security;
+
+create policy "Anyone can submit a valid contact inquiry"
+  on public.contacts
+  for insert
+  to anon
+  with check (
+    char_length(name) between 2 and 100
+    and char_length(email) between 3 and 320
+    and position('@' in email) > 1
+    and (phone is null or char_length(phone) <= 30)
+    and char_length(service) between 1 and 200
+    and char_length(details) between 20 and 2000
+  );
+
+grant insert on public.contacts to anon;
 ```
 
-Row Level Security is enabled with **no policies attached**, which denies all access (select/insert/update/delete) to both the `anon` and `authenticated` roles by default. The contact form's Server Action writes using the service role key, which always bypasses RLS, so submissions still work without exposing the table to the browser.
+Row Level Security is enabled with a single **INSERT-only** policy for the `anon` role, gated by sanity checks that mirror the app's zod validation (so a raw API call can't bypass the client-side rules either). There's no SELECT, UPDATE, or DELETE policy for anyone, so submissions are write-only from the outside — nobody can read or tamper with other people's inquiries through the API, even with the publishable key. Read the data from the Supabase dashboard's Table Editor instead.
 
-3. Copy your project URL and keys into `.env.local` as described above.
+3. Copy your project URL and publishable key into `.env.local` as described above.
 
 ## Design decisions worth knowing about
 
@@ -101,7 +117,7 @@ src/
     actions/      # contact form Server Action
     data/         # seed content (services, portfolio, testimonials, nav, social)
     hooks/        # useActiveSection
-    supabase/     # server-only Supabase client
+    supabase/     # browser + server Supabase clients (@supabase/ssr)
     validation/   # zod schemas
     motion.ts     # shared Framer Motion variants
     site.ts       # SITE_URL constant

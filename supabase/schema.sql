@@ -13,9 +13,23 @@ create table if not exists public.contacts (
   created_at timestamptz not null default now()
 );
 
--- Row Level Security is enabled with no policies attached, which denies all
--- access (select/insert/update/delete) to both the anon and authenticated
--- roles by default. The contact form's Server Action writes using the
--- Supabase service role key, which always bypasses RLS, so submissions can
--- still be inserted without opening the table up to the browser.
 alter table public.contacts enable row level security;
+
+-- Public contact form, no auth: anyone can submit an inquiry (via the
+-- anon/publishable key), as long as the row passes basic sanity checks
+-- mirroring the app's zod validation. Nobody can read, update, or delete
+-- existing rows through the API — submissions are write-only from the client.
+create policy "Anyone can submit a valid contact inquiry"
+  on public.contacts
+  for insert
+  to anon
+  with check (
+    char_length(name) between 2 and 100
+    and char_length(email) between 3 and 320
+    and position('@' in email) > 1
+    and (phone is null or char_length(phone) <= 30)
+    and char_length(service) between 1 and 200
+    and char_length(details) between 20 and 2000
+  );
+
+grant insert on public.contacts to anon;
