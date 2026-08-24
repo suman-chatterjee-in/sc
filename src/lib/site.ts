@@ -1,1 +1,1 @@
-export const SITE_URL = "https://suman-portfolio.example.com";
+export const SITE_URL = "https://sumanchatterjee.in";

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
+import { StructuredData } from "@/components/StructuredData";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -19,6 +20,9 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: SITE_URL,
+  },
   title: {
     default: "Suman | Business Consultant, Career Strategist & Designer",
     template: "%s | Suman",
@@ -57,6 +61,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable} h-full`}>
       <body className="bg-bg font-body text-text-primary flex min-h-full flex-col antialiased">
+        <a
+          href="#main-content"
+          className="bg-accent text-bg focus-visible:outline-bg sr-only z-50 rounded-sm px-4 py-3 text-sm font-medium focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+        >
+          Skip to content
+        </a>
+        <StructuredData />
         {children}
       </body>
     </html>
